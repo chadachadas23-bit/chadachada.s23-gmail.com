@@ -78,7 +78,7 @@ table.t td.gs{border-left:1px solid var(--line)}
     <div class="tscroll"><table class="t" id="t-rg"></table></div>
   </div>
   <div class="card">
-    <div class="sechead"><h2>🗺️ Performance ราย Area (เรียงตาม Rank %RR)</h2><span class="asof" id="asof-ar"></span></div>
+    <div class="sechead"><h2>🗺️ Performance ราย Area (เรียงตาม RR%Achieve)</h2><span class="asof" id="asof-ar"></span></div>
     <div class="tscroll"><table class="t" id="t-ar"></table></div>
     <div class="note">RR = Sale ÷ วันที่ผ่านไป × จำนวนวันในเดือน · %RR = RR ÷ Target ทั้งเดือน · Target/วัน = Target ทั้งเดือน ÷ 31 · GAP = Sale − Target ทั้งเดือน</div>
   </div>
@@ -153,17 +153,16 @@ function areaTable(L){const t=document.getElementById('t-ar');t.innerHTML='';con
   const th=el('thead');const g=el('tr','g');const h=el('tr');const r0=el('th','l','Area');r0.rowSpan=2;g.append(r0);const r1=el('th','','Region');r1.rowSpan=2;g.append(r1);
   const gh=(x,n)=>{const c=el('th','',x);c.colSpan=n;g.append(c);};
   if(showDay){gh(`ยอดวันที่ ${DAY} ธ.ค.`,4);['Target/วัน','Actual','%Ach','Gap'].forEach(x=>h.append(el('th','',x)));}
-  gh(`สะสม 1–${DAY} ธ.ค.`,9);['Target เดือน','Sale 16','Sale 16F','Total','RR QTY','RR%Ach','GAP','Stock','Rank'].forEach(x=>h.append(el('th','',x)));
+  gh(`สะสม 1–${DAY} ธ.ค.`,8);['Target เดือน','Sale 16','Sale 16F','Total','RR QTY','RR%Ach','GAP','Stock'].forEach(x=>h.append(el('th','',x)));
   th.append(g,h);t.append(th);const tb=el('tbody');
   const ars=[...new Set(L.map(s=>s.area))].map(a=>{const LL=L.filter(s=>s.area===a);const o=agg(LL);o.area=a;o.rg=LL[0].rg;o.spc=LL.filter(s=>s.pc==='PC').reduce((x,s)=>x+s.stock,0);o.snpc=o.stock-o.spc;return o;}).sort((a,b)=>b.rrp-a.rrp);
   ars.forEach((o,i)=>{const tr=el('tr');tr.append(el('td','l b',o.area));tr.append(el('td','c',o.rg));
     if(showDay){const tgd=o.tg/MD;const a=AD[o.area]?AD[o.area][DAY-1]:0;const p=tgd?a/tgd:0;tr.append(el('td','',n1(tgd)));tr.append(el('td','',nr(a)));const c=el('td','b',pc(p,0));c.style.background=heat(p);tr.append(c);tr.append(el('td',a-tgd>=0?'up':'dn',n1(a-tgd)));}
     [[nr(o.tg),'gs'],[nr(o.q16)],[nr(o.q16f)],[nr(o.sale),'b'],[nr(o.rr)]].forEach(([v,c])=>tr.append(el('td',c||'',v)));
-    const c=el('td','b',pc(o.rrp,2));c.style.background=heat(o.rrp);tr.append(c);tr.append(el('td','dn',nr(o.gap)));tr.append(el('td','',nr(o.stock)));
-    const rk=el('td','c b',String(i+1));rk.style.background=heat(1-(i/(Math.max(1,ars.length-1)))*0.8);tr.append(rk);tb.append(tr);});
+    const c=el('td','b',pc(o.rrp,2));c.style.background=heat(o.rrp);tr.append(c);tr.append(el('td','dn',nr(o.gap)));tr.append(el('td','',nr(o.stock)));tb.append(tr);});
   const T=agg(L);const tr=el('tr','tot');const a0=el('td','l','Total');a0.colSpan=2;tr.append(a0);
   if(showDay){const tgd=T.tg/MD;const a=ars.reduce((x,o)=>x+(AD[o.area]?AD[o.area][DAY-1]:0),0);[n1(tgd),nr(a),pc(a/tgd,0),n1(a-tgd)].forEach(v=>tr.append(el('td','',v)));}
-  [nr(T.tg),nr(T.q16),nr(T.q16f),nr(T.sale),nr(T.rr),pc(T.rrp,2),nr(T.gap),nr(T.stock),''].forEach(v=>tr.append(el('td','',v)));tb.append(tr);t.append(tb);}
+  [nr(T.tg),nr(T.q16),nr(T.q16f),nr(T.sale),nr(T.rr),pc(T.rrp,2),nr(T.gap),nr(T.stock)].forEach(v=>tr.append(el('td','',v)));tb.append(tr);t.append(tb);}
 function pdTable(){const t=document.getElementById('t-pd');t.innerHTML='';const L0=shops.filter(s=>!st.rg.size||st.rg.has(s.rg));
   const th=el('thead');const h=el('tr');['PC','Demo','สาขา','Stock','Target','Sale','RR%Ach','ขาย/สาขา','Stock = 0','Sale = 0'].forEach((x,i)=>h.append(el('th',i<2?'l':'',x)));th.append(h);t.append(th);const tb=el('tbody');
   const row=(a,b,LL,cls)=>{const o=agg(LL);const tr=el('tr',cls||'');tr.append(el('td','l b',a));tr.append(el('td','l',b));[nr(o.n),nr(o.stock),nr(o.tg),nr(o.sale)].forEach(v=>tr.append(el('td','',v)));const c=el('td','b',pc(o.rrp,1));if(!cls)c.style.background=heat(o.rrp);tr.append(c);tr.append(el('td','',o.n?(o.sale/o.n).toFixed(2):'–'));tr.append(el('td',o.ns?'dn':'',nr(o.ns)));tr.append(el('td','',nr(o.nq)));tb.append(tr);};
