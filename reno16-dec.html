@@ -70,6 +70,42 @@ table.t td.b{font-weight:700}
 table.t td.gs{border-left:1px solid var(--line)}
 table.t.al{table-layout:fixed;min-width:1080px}
 table.t.al th,table.t.al td{overflow:hidden;text-overflow:ellipsis}
+.mlist{display:none}
+.mc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.mc.tot{background:#d4efdf;border-color:#9fd7b6}
+.mc .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.mc .mn{font-weight:700;font-size:14px;line-height:1.3}
+.mc .mn small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.mc .rr{border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.mc .mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mc .mg div{background:#f6f8f7;border-radius:10px;padding:5px 7px}
+.mc.tot .mg div{background:rgba(255,255,255,.6)}
+.mc .mg span{display:block;font-size:10.5px;color:var(--muted)}
+.mc .mg b{font-size:14px;font-variant-numeric:tabular-nums}
+.mc .mg b.dn{color:var(--down)}.mc .mg b.up{color:var(--up)}
+.mc .day{margin-top:6px;font-size:12px;color:#47515e}
+.mc .day b{font-weight:700}
+@media (max-width:700px){
+  .wrap{padding:10px}
+  .top .date{font-size:22px}.top h1{font-size:17px}
+  .card{padding:12px;border-radius:12px}
+  .chip{padding:4px 10px;font-size:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px 12px 10px;border-radius:14px}
+  .kpi .v{font-size:22px;margin-top:6px}
+  .kpi .v small{font-size:11px}
+  .kpi .l{font-size:11.5px}
+  .kpi .ic{width:24px;height:24px;font-size:13px;border-radius:8px}
+  .kpi .s,.kpi .badge{font-size:11px}
+  .kpi.hero{grid-column:1/-1}
+  .kpi:last-child{grid-column:1/-1}
+  .desk{display:none}
+  .mlist{display:block}
+  .sechead h2{font-size:15px}
+  table.t th,table.t td{padding:5px 6px;font-size:11.5px}
+  .ctl input{max-width:none;flex:1 1 100%}
+  .ctl select{flex:1 1 30%}
+}
 .up{color:var(--up)}.dn{color:var(--down)}.na{color:#a0a8b3}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .ctl input,.ctl select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#fff}
@@ -101,11 +137,11 @@ table.t.al th,table.t.al td{overflow:hidden;text-overflow:ellipsis}
 
   <div class="card">
     <div class="sechead"><h2>📍 Performance ราย Region</h2><span class="asof" id="asof-rg"></span></div>
-    <div class="tscroll"><table class="t al" id="t-rg"></table></div>
+    <div class="tscroll desk"><table class="t al" id="t-rg"></table></div><div class="mlist" id="m-rg"></div>
   </div>
   <div class="card">
     <div class="sechead"><h2>🗺️ Performance ราย Area (เรียงตาม RR%Achieve)</h2><span class="asof" id="asof-ar"></span></div>
-    <div class="tscroll"><table class="t al" id="t-ar"></table></div>
+    <div class="tscroll desk"><table class="t al" id="t-ar"></table></div><div class="mlist" id="m-ar"></div>
     <div class="note">RR = Sale ÷ วันที่ผ่านไป × จำนวนวันในเดือน · %RR = RR ÷ Target ทั้งเดือน · Target/วัน = Target ทั้งเดือน ÷ 31 · GAP = Sale − Target ทั้งเดือน</div>
   </div>
   <div class="grid2">
@@ -128,7 +164,7 @@ table.t.al th,table.t.al td{overflow:hidden;text-overflow:ellipsis}
       <select id="so"><option value="rank">เรียงตาม Rank (%RR)</option><option value="sale">Sale มากสุด</option><option value="stock">Stock มากสุด</option><option value="nostock">Stock = 0 ก่อน</option><option value="nosale">Sale = 0 แต่มี Stock</option></select>
       <select id="nn"><option value="30">30 แถว</option><option value="100">100 แถว</option><option value="9999">ทั้งหมด</option></select>
     </div>
-    <div class="tscroll"><table class="t" id="t-sh"></table></div>
+    <div class="tscroll desk"><table class="t" id="t-sh"></table></div><div class="mlist" id="m-sh"></div>
   </div>
   <div class="note">ที่มา: Data_Reno16series3.xlsx (ชีต Reno16series และ By Shop Reno16) ข้อมูลถึงวันที่ 4 ธ.ค. 2026 · หน่วย: เครื่อง</div>
 </div>
@@ -222,16 +258,36 @@ const q=document.getElementById('q'),arS=document.getElementById('ar'),so=docume
 [q,arS,so,nn].forEach(x=>x.addEventListener(x===q?'input':'change',()=>shopTable(F())));
 function shopTable(L){const t=document.getElementById('t-sh');t.innerHTML='';let R=[...L];const qs=q.value.trim().toLowerCase();if(qs)R=R.filter(s=>s.shop.toLowerCase().includes(qs));if(arS.value)R=R.filter(s=>s.area===arS.value);
   const k=so.value;const cmp={rank:(a,b)=>(a.rank||1e9)-(b.rank||1e9),sale:(a,b)=>b.sale-a.sale||b.stock-a.stock,stock:(a,b)=>b.stock-a.stock,nostock:(a,b)=>(a.stock?1:0)-(b.stock?1:0)||b.tg-a.tg,nosale:(a,b)=>((a.sale===0&&a.stock>0)?0:1)-((b.sale===0&&b.stock>0)?0:1)||b.stock-a.stock}[k];R.sort(cmp);
-  const total=R.length;R=R.slice(0,+nn.value);document.getElementById('asof-sh').textContent=`แสดง ${R.length} จาก ${total} สาขา`;
+  const total=R.length;R=R.slice(0,+nn.value);mobileShops(R);document.getElementById('asof-sh').textContent=`แสดง ${R.length} จาก ${total} สาขา`;
   const th=el('thead');const h=el('tr');['Rank','สาขา','Area','ประเภท','PC','Demo','Stock 16','Stock 16F','Target เดือน','Sale 16','Sale 16F','Total','RR%Ach'].forEach((x,i)=>h.append(el('th',i===1||i===2?'l':'',x)));th.append(h);t.append(th);const tb=el('tbody');
   R.forEach(s=>{const tr=el('tr');tr.append(el('td','c b',s.rank?String(s.rank):'–'));const n=el('td','l',s.shop);tr.append(n);tr.append(el('td','l',s.area));tr.append(el('td','c',s.typ));
     const p=el('td','c');p.append(el('span','pill '+(s.pc==='PC'?'pc':'n'),s.pc));tr.append(p);const d=el('td','c');d.append(el('span','pill '+(s.demo==='มี'?'y':'n'),s.demo));tr.append(d);
     tr.append(el('td',s.s16?'':'dn',nr(s.s16)));tr.append(el('td',s.s16f?'':'dn',nr(s.s16f)));tr.append(el('td','',n1(s.tg)));tr.append(el('td','',nr(s.q16)));tr.append(el('td','',nr(s.q16f)));tr.append(el('td','b',nr(s.sale)));
     const c=el('td','b',s.rrp===null?'–':pc(s.rrp,0));if(s.rrp!==null)c.style.background=heat(s.rrp);tr.append(c);tb.append(tr);});
   t.append(tb);}
+
+function mcard(box,o,opt){const c=el('div','mc'+(opt.tot?' tot':''));const h=el('div','mh');const n=el('div','mn',o.name);if(opt.sub)n.append(el('small','',opt.sub));h.append(n);
+  const r=el('span','rr',(o.rrp*100).toFixed(1)+'%');r.style.background=opt.tot?'#fff':heat(o.rrp);r.title='RR%Achieve';h.append(r);c.append(h);
+  const g=el('div','mg');const cell=(l,v,cls)=>{const d=el('div');d.append(el('span','',l));d.append(el('b',cls||'',v));g.append(d);};
+  cell('Sale / Target',nr(o.sale)+' / '+nr(o.tg));cell('RR QTY',nr(o.rr));cell('GAP',nr(o.gap),'dn');
+  cell('Reno16',nr(o.q16));cell('Reno16F',nr(o.q16f));cell('Stock',nr(o.stock));c.append(g);
+  if(opt.day){const d=el('div','day');d.append(document.createTextNode(`วันที่ ${DAY}: `));d.append(el('b','',`${opt.day.a} / ${n1(opt.day.t)}`));d.append(document.createTextNode(` · %Ach `));const p=el('b',opt.day.a>=opt.day.t?'up':'dn',pc(opt.day.t?opt.day.a/opt.day.t:0,0));d.append(p);c.append(d);}
+  box.append(c);}
+function mobileLists(L){const showDay=!filtered();
+  const rg=document.getElementById('m-rg');rg.innerHTML='';
+  const dayOf=LL=>{const ars=[...new Set(LL.map(s=>s.area))];return{a:ars.reduce((x,y)=>x+(AD[y]?AD[y][DAY-1]:0),0),t:LL.reduce((x,s)=>x+s.tg,0)/MD};};
+  RG.filter(r=>L.some(s=>s.rg===r)).forEach(r=>{const LL=L.filter(s=>s.rg===r);const o=agg(LL);o.name=r;mcard(rg,o,{day:showDay?dayOf(LL):null});});
+  const T=agg(L);T.name='Total';mcard(rg,T,{tot:true,day:showDay?dayOf(L):null});
+  const ar=document.getElementById('m-ar');ar.innerHTML='';
+  [...new Set(L.map(s=>s.area))].map(a=>{const LL=L.filter(s=>s.area===a);const o=agg(LL);o.name=a;o.rgn=LL[0].rg;o.LL=LL;return o;}).sort((a,b)=>b.rrp-a.rrp)
+    .forEach(o=>mcard(ar,o,{sub:o.rgn,day:showDay?{a:AD[o.name]?AD[o.name][DAY-1]:0,t:o.tg/MD}:null}));
+  const T2=agg(L);T2.name='Total';mcard(ar,T2,{tot:true,day:showDay?dayOf(L):null});}
+function mobileShops(R){const box=document.getElementById('m-sh');box.innerHTML='';
+  R.forEach(s=>{const o={name:(s.rank?('#'+s.rank+' '):'')+s.shop.replace(/^True Shop /i,''),sale:s.sale,tg:s.tg,rr:s.rr,rrp:s.rrp||0,gap:s.sale-s.tg,q16:s.q16,q16f:s.q16f,stock:s.stock};
+    mcard(box,o,{sub:`${s.area} · ${s.pc} · Demo ${s.demo}`});});}
 function render(){chips('f-pc','pc',['PC','Non-PC']);chips('f-demo','demo',['มี','ไม่มี']);chips('f-rg','rg',RG);
   document.getElementById('fnote').textContent=filtered()?'กำลังกรอง PC / Demo: ยอดรายวันมีแค่ระดับ Area จึงซ่อนคอลัมน์ยอดวันนี้ในตาราง':'';
-  const L=F();kpis(L);regionTable(L);areaTable(L);pdTable();chart(L);shopTable(L);}
+  const L=F();kpis(L);regionTable(L);areaTable(L);mobileLists(L);pdTable();chart(L);shopTable(L);}
 render();let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>chart(F()),150);});
 </script>
 </body>
