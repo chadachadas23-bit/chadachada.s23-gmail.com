@@ -9,6 +9,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Noto Sans Thai","Sarabun","Segoe UI",system-ui,sans-serif}
 .wrap{max-width:1500px;margin:0 auto;padding:16px}
+html,body{overflow-x:hidden}
+.card{min-width:0}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .top h1{margin:0;font-size:22px}
 .top .date{font-size:28px;font-weight:800;color:var(--dk)}
@@ -20,14 +22,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Noto Sans Th
 .chip{border:1px solid var(--line);background:#f6f8fb;border-radius:999px;padding:5px 13px;font:inherit;font-size:12.5px;font-weight:600;color:#5b6573;cursor:pointer}
 .chip.on{background:#146c3e;color:#fff;border-color:#146c3e}
 .chip.all.on{background:#e3f4ea;color:#147a45;border-color:#a6d9bb}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-.kpi .l{font-size:12px;color:var(--muted)}
-.kpi .v{font-size:26px;font-weight:700;margin-top:2px}
-.kpi .v small{font-size:13px;color:var(--muted);font-weight:500}
-.kpi .s{font-size:12.5px;margin-top:2px;color:var(--muted)}
-.bar{height:8px;border-radius:99px;background:#edf1f4;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;border-radius:99px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.kpi{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px 14px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,40,24,.04),0 6px 18px -10px rgba(16,40,24,.18)}
+.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--ac)}
+.kpi::after{content:"";position:absolute;right:-28px;top:-28px;width:96px;height:96px;border-radius:50%;background:var(--tint);opacity:.9}
+.kpi>*{position:relative;z-index:1}
+.kpi .hd{display:flex;align-items:center;gap:8px}
+.kpi .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:var(--tint)}
+.kpi .l{font-size:12.5px;color:#4b5563;font-weight:600}
+.kpi .v{font-size:30px;font-weight:800;margin-top:8px;letter-spacing:-.5px;color:var(--vc,#1f2a37);line-height:1.1}
+.kpi .v small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.kpi .s{font-size:12.5px;margin-top:6px;color:var(--muted)}
+.kpi .badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--tint);color:var(--ac2)}
+.bar{height:8px;border-radius:99px;background:#eef2f0;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.kpi.hero{background:linear-gradient(135deg,#178a4f 0%,#1f9d5c 55%,#34b475 100%);border:none;color:#fff}
+.kpi.hero::before{display:none}
+.kpi.hero::after{background:rgba(255,255,255,.12);width:130px;height:130px;right:-36px;top:-40px}
+.kpi.hero .l,.kpi.hero .s,.kpi.hero .v small{color:rgba(255,255,255,.88)}
+.kpi.hero .v{color:#fff}
+.kpi.hero .ic{background:rgba(255,255,255,.18)}
+.kpi.hero .badge{background:rgba(255,255,255,.2);color:#fff}
+.kpi.hero .bar{background:rgba(255,255,255,.25)}
+.kpi.hero .bar i{background:#fff}
+.t-green{--ac:#1f9d5c;--ac2:#146c3e;--tint:#e6f5ec}
+.t-teal{--ac:#14a3a3;--ac2:#0e6f6f;--tint:#e2f5f5}
+.t-amber{--ac:#f2a93b;--ac2:#a5650a;--tint:#fff2dc}
+.t-red{--ac:#e0565e;--ac2:#b4232c;--tint:#fde7e8;--vc:#b4232c}
+.t-blue{--ac:#3b7ddd;--ac2:#2349a8;--tint:#e6eefc}
+.t-violet{--ac:#8b5cf6;--ac2:#5b34b8;--tint:#efe9fe}
 .sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .sechead h2{margin:0;font-size:16px}
 .asof{font-size:12px;color:var(--muted)}
@@ -128,13 +151,18 @@ const agg=L=>{const o={n:L.length,s16:0,s16f:0,stock:0,tg:0,q16:0,q16f:0,sale:0,
 const filtered=()=>st.pc.size||st.demo.size;
 function kpis(L){const T=agg(L);const box=document.getElementById('kpis');box.innerHTML='';
   const ars=[...new Set(L.map(s=>s.area))];const tgDay=T.tg/MD;const act=filtered()?null:ars.reduce((a,x)=>a+(AD[x]?AD[x][DAY-1]:0),0);
-  const card=(l,v,small,s,p)=>{const k=el('div','kpi');k.append(el('div','l',l));const V=el('div','v',v);if(small){V.append(el('small','',small));}k.append(V);if(s)k.append(el('div','s',s));if(p!==undefined){const b=el('div','bar');const i=el('i');i.style.width=Math.min(100,p*100)+'%';i.style.background=heat(p);b.append(i);k.append(b);}box.append(k);};
-  if(act!==null)card(`ยอดวันที่ ${DAY} ธ.ค.`,nr(act),' / '+n1(tgDay),`%Ach ${pc(act/tgDay,0)} · Gap ${n1(act-tgDay)}`,act/tgDay);
-  card(`Sale สะสม 1–${DAY} ธ.ค.`,nr(T.sale),' เครื่อง',`Reno16 ${nr(T.q16)} · Reno16F ${nr(T.q16f)}`);
-  card('Target ทั้งเดือน',nr(T.tg),'',`%Ach MTD ${pc(T.ach)}`,T.ach);
-  card('RR สิ้นเดือน',nr(T.rr),'',`RR%Achieve ${pc(T.rrp,2)}`,T.rrp);
-  card('GAP (Sale − Target)',nr(T.gap),'',`ต้องขายอีก ${n1((T.tg-T.sale)/(MD-DAY))} เครื่อง/วัน`);
-  card('Stock คงเหลือ',nr(T.stock),'',`Reno16 ${nr(T.s16)} · Reno16F ${nr(T.s16f)} · สาขา Stock 0: ${T.ns}`);}
+  const card=(th,ic,l,v,small,sub,badge,p)=>{const k=el('div','kpi '+th);const hd=el('div','hd');hd.append(el('div','ic',ic));hd.append(el('div','l',l));k.append(hd);
+    const V=el('div','v',v);if(small)V.append(el('small','',small));k.append(V);
+    if(badge){const bg=el('span','badge',badge);k.append(bg);}
+    if(p!==undefined){const b=el('div','bar');const i=el('i');i.style.width=Math.max(2,Math.min(100,p*100))+'%';b.append(i);k.append(b);}
+    if(sub)k.append(el('div','s',sub));box.append(k);};
+  const tone=p=>p>=1?'t-green':p>=.7?'t-teal':p>=.5?'t-amber':'t-red';
+  if(act!==null)card('hero t-green','📅',`ยอดวันที่ ${DAY} ธ.ค.`,nr(act),' / '+n1(tgDay)+' เครื่อง',`Gap ${n1(act-tgDay)} เครื่อง`,`%Ach ${pc(act/tgDay,0)}`,act/tgDay);
+  card('t-green','🛒',`Sale สะสม 1–${DAY} ธ.ค.`,nr(T.sale),' เครื่อง',`Reno16 ${nr(T.q16)} · Reno16F ${nr(T.q16f)}`);
+  card('t-violet','🎯','Target ทั้งเดือน',nr(T.tg),' เครื่อง','',`%Ach MTD ${pc(T.ach)}`,T.ach);
+  card(tone(T.rrp),'📈','RR สิ้นเดือน',nr(T.rr),' เครื่อง','',`RR%Achieve ${pc(T.rrp,2)}`,T.rrp);
+  card('t-red','⚠️','GAP (Sale − Target)',nr(T.gap),' เครื่อง',`ต้องขายเฉลี่ย ${n1((T.tg-T.sale)/(MD-DAY))} เครื่อง/วัน`);
+  card('t-blue','📦','Stock คงเหลือ',nr(T.stock),' เครื่อง',`Reno16 ${nr(T.s16)} · Reno16F ${nr(T.s16f)}`,`สาขา Stock = 0: ${T.ns}`);}
 function regionTable(L){const t=document.getElementById('t-rg');t.innerHTML='';const showDay=!filtered();
   const th=el('thead');const g=el('tr','g');const h=el('tr');
   const gh=(x,n)=>{const c=el('th','',x);c.colSpan=n;g.append(c);};const fh=(x,c)=>h.append(el('th',c||'',x));
