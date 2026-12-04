@@ -67,6 +67,8 @@ table.t tr.tot td{font-weight:700;border-top:2px solid #1f2a37;border-bottom:non
 table.t tr.sub td{background:var(--reg);font-weight:600}
 table.t td.b{font-weight:700}
 table.t td.gs{border-left:1px solid var(--line)}
+table.t.al{table-layout:fixed;min-width:1080px}
+table.t.al th,table.t.al td{overflow:hidden;text-overflow:ellipsis}
 .up{color:var(--up)}.dn{color:var(--down)}.na{color:#a0a8b3}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .ctl input,.ctl select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#fff}
@@ -98,11 +100,11 @@ table.t td.gs{border-left:1px solid var(--line)}
 
   <div class="card">
     <div class="sechead"><h2>📍 Performance ราย Region</h2><span class="asof" id="asof-rg"></span></div>
-    <div class="tscroll"><table class="t" id="t-rg"></table></div>
+    <div class="tscroll"><table class="t al" id="t-rg"></table></div>
   </div>
   <div class="card">
     <div class="sechead"><h2>🗺️ Performance ราย Area (เรียงตาม RR%Achieve)</h2><span class="asof" id="asof-ar"></span></div>
-    <div class="tscroll"><table class="t" id="t-ar"></table></div>
+    <div class="tscroll"><table class="t al" id="t-ar"></table></div>
     <div class="note">RR = Sale ÷ วันที่ผ่านไป × จำนวนวันในเดือน · %RR = RR ÷ Target ทั้งเดือน · Target/วัน = Target ทั้งเดือน ÷ 31 · GAP = Sale − Target ทั้งเดือน</div>
   </div>
   <div class="grid2">
@@ -163,7 +165,8 @@ function kpis(L){const T=agg(L);const box=document.getElementById('kpis');box.in
   card(tone(T.rrp),'📈','RR สิ้นเดือน',nr(T.rr),' เครื่อง','',`RR%Achieve ${pc(T.rrp,2)}`,T.rrp);
   card('t-red','⚠️','GAP (Sale − Target)',nr(T.gap),' เครื่อง',`ต้องขายเฉลี่ย ${n1((T.tg-T.sale)/(MD-DAY))} เครื่อง/วัน`);
   card('t-blue','📦','Stock คงเหลือ',nr(T.stock),' เครื่อง',`Reno16 ${nr(T.s16)} · Reno16F ${nr(T.s16f)}`,`สาขา Stock = 0: ${T.ns}`);}
-function regionTable(L){const t=document.getElementById('t-rg');t.innerHTML='';const showDay=!filtered();
+function colg(t,showDay){const cg=el('colgroup');const w=[200].concat(showDay?[78,68,70,64]:[]).concat([92,92,104,68,78,98,78,74]);w.forEach(x=>{const c=el('col');c.style.width=x+'px';cg.append(c);});t.append(cg);}
+function regionTable(L){const t=document.getElementById('t-rg');t.innerHTML='';const showDay=!filtered();colg(t,showDay);
   const th=el('thead');const g=el('tr','g');const h=el('tr');
   const gh=(x,n)=>{const c=el('th','',x);c.colSpan=n;g.append(c);};const fh=(x,c)=>h.append(el('th',c||'',x));
   const r0=el('th','l','Region');r0.rowSpan=2;g.append(r0);
@@ -177,11 +180,11 @@ function regionTable(L){const t=document.getElementById('t-rg');t.innerHTML='';c
     const c=el('td','b',pc(o.rrp,2));if(cls!=='tot')c.style.background=heat(o.rrp);tr.append(c);tr.append(el('td','dn',nr(o.gap)));tr.append(el('td','',nr(o.stock)));tb.append(tr);};
   RG.filter(r=>L.some(s=>s.rg===r)).forEach(r=>row(r,L.filter(s=>s.rg===r)));row('Total',L,'tot');t.append(tb);
   document.getElementById('asof-rg').textContent=showDay?'':'ยอดรายวันมีแค่ระดับ Area จึงซ่อนเมื่อกรอง PC / Demo';}
-function areaTable(L){const t=document.getElementById('t-ar');t.innerHTML='';const showDay=!filtered();
+function areaTable(L){const t=document.getElementById('t-ar');t.innerHTML='';const showDay=!filtered();colg(t,showDay);
   const th=el('thead');const g=el('tr','g');const h=el('tr');const r0=el('th','l','Area');r0.rowSpan=2;g.append(r0);
   const gh=(x,n)=>{const c=el('th','',x);c.colSpan=n;g.append(c);};
   if(showDay){gh(`ยอดวันที่ ${DAY} ธ.ค.`,4);['Target/วัน','Actual','%Ach','Gap'].forEach(x=>h.append(el('th','',x)));}
-  gh(`สะสม 1–${DAY} ธ.ค.`,8);['Target เดือน','Sale 16','Sale 16F','Total','RR QTY','RR%Ach','GAP','Stock'].forEach(x=>h.append(el('th','',x)));
+  gh(`สะสม 1–${DAY} ธ.ค.`,8);['Target เดือน','Sale Reno16','Sale Reno16F','Total','RR QTY','RR%Achieve','GAP','Stock'].forEach(x=>h.append(el('th','',x)));
   th.append(g,h);t.append(th);const tb=el('tbody');
   const ars=[...new Set(L.map(s=>s.area))].map(a=>{const LL=L.filter(s=>s.area===a);const o=agg(LL);o.area=a;o.rg=LL[0].rg;o.spc=LL.filter(s=>s.pc==='PC').reduce((x,s)=>x+s.stock,0);o.snpc=o.stock-o.spc;return o;}).sort((a,b)=>b.rrp-a.rrp);
   ars.forEach((o,i)=>{const tr=el('tr');tr.append(el('td','l b',o.area));
