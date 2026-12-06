@@ -10,14 +10,14 @@
 :root{--bg:#f3f8f4;--card:#fff;--ink:#0b1220;--muted:#374151;--line:#e3e9f1;--h1:#1f9d5c;--h2:#178a4f;--reg:#ecf7f0;--up:#0f8a43;--down:#d0262f;--dk:#146c3e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 13.5px/1.45 "Noto Sans Thai","Sarabun","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
-.wrap{max-width:1920px;margin:0 auto;padding:12px 10px}
+.wrap{max-width:none;margin:0;padding:8px 4px}
 html,body{overflow-x:hidden}
 .card{min-width:0}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .top h1{margin:0;font-size:22px}
 .top .date{font-size:28px;font-weight:800;color:var(--dk)}
 .sub{color:var(--muted);font-size:12.5px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;margin-bottom:12px}
 .flabel{font-size:12px;color:#374151;font-weight:600;margin-bottom:6px}
 .frow{display:flex;flex-wrap:wrap;gap:8px 18px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -88,12 +88,14 @@ table.t.al th,table.t.al td{overflow:hidden;text-overflow:ellipsis}
 .mc .day{margin-top:6px;font-size:12.5px;color:#1f2937;font-weight:500}
 .mc .day b{font-weight:700}
 @media (max-width:700px){
-  .wrap{padding:6px 4px}
+  .wrap{padding:4px 0}
   .top .date{font-size:22px}.top h1{font-size:17px}
-  .card{padding:10px 8px;border-radius:12px;margin-bottom:10px}
-  .mc{padding:9px 9px;margin-bottom:7px}
+  .card{padding:8px 4px;border-radius:8px;margin-bottom:8px;border-left:none;border-right:none}
+  .kpis{gap:6px;padding:0 2px}
+  .kpi{padding:10px 9px 9px}
+  .mc{padding:8px 7px;margin-bottom:6px;border-radius:10px}
   .mc .mg{gap:5px}
-  .top{padding:0 4px}
+  .top{padding:0 6px}
   .chip{padding:4px 10px;font-size:12px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kpi{padding:12px 12px 10px;border-radius:14px}
