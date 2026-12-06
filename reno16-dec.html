@@ -72,14 +72,6 @@ table.t td.b{font-weight:700}
 table.t td.gs{border-left:1px solid var(--line)}
 table.t.al{table-layout:fixed;min-width:1080px}
 table.t.al th,table.t.al td{overflow:hidden;text-overflow:ellipsis}
-table.mt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:11px;table-layout:auto}
-table.mt th{background:var(--h2);color:#fff;font-weight:700;padding:4px 3px;font-size:10.5px;white-space:nowrap;text-align:right}
-table.mt th.l,table.mt td.l{text-align:left}
-table.mt td{padding:4px 3px;border-bottom:1px solid #d9e2ec;text-align:right;white-space:nowrap;color:#0b1220;font-weight:500}
-table.mt td.b{font-weight:800}
-table.mt td.dn{color:#c1121f;font-weight:700}
-table.mt tr.tot td{background:#d4efdf;font-weight:800;border-top:2px solid #146c3e;border-bottom:2px solid #146c3e}
-table.mt tr.tot td.dn{color:#b4232c}
 .mlist{display:none}
 .mc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .mc.tot{background:#d4efdf;border-color:#9fd7b6}
@@ -97,7 +89,7 @@ table.mt tr.tot td.dn{color:#b4232c}
 .mc .day b{font-weight:700}
 @media (max-width:700px){
   .wrap{padding:4px 0}
-  .top .date{font-size:18px}.top h1{font-size:14px}.sub{font-size:11px}
+  .top .date{font-size:22px}.top h1{font-size:17px}
   .card{padding:8px 4px;border-radius:8px;margin-bottom:8px;border-left:none;border-right:none}
   .kpis{gap:6px;padding:0 2px}
   .kpi{padding:10px 9px 9px}
@@ -105,25 +97,18 @@ table.mt tr.tot td.dn{color:#b4232c}
   .mc .mg{gap:5px}
   .top{padding:0 6px}
   .chip{padding:4px 10px;font-size:12px}
-  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-  .kpi{padding:7px 6px 6px;border-radius:10px}
-  .kpi .v{font-size:17px;margin-top:3px;letter-spacing:-.3px}
-  .kpi .v small{font-size:9.5px}
-  .kpi .l{font-size:10px;line-height:1.2}
-  .kpi .ic{display:none}
-  .kpi::after{display:none}
-  .kpi .bar{height:5px;margin-top:5px}
-  .kpi .badge{margin-top:4px;padding:2px 6px}
-  .kpi .s,.kpi .badge{font-size:9.5px}
-  .kpi .s{margin-top:3px}
-  .kpi.hero{grid-column:auto}
-
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px 12px 10px;border-radius:14px}
+  .kpi .v{font-size:22px;margin-top:6px}
+  .kpi .v small{font-size:11px}
+  .kpi .l{font-size:11.5px}
+  .kpi .ic{width:24px;height:24px;font-size:13px;border-radius:8px}
+  .kpi .s,.kpi .badge{font-size:11px}
+  .kpi.hero{grid-column:1/-1}
+  .kpi:last-child{grid-column:1/-1}
   .desk{display:none}
   .mlist{display:block}
-  .sechead h2{font-size:13.5px}
-  .sechead{margin-bottom:6px}
-  .chip{padding:3px 8px;font-size:11px}
-  .flabel{font-size:10.5px;margin-bottom:3px}
+  .sechead h2{font-size:15px}
   table.t th,table.t td{padding:5px 6px;font-size:11.5px}
   .ctl input{max-width:none;flex:1 1 100%}
   .ctl select{flex:1 1 30%}
@@ -296,23 +281,15 @@ function mcard(box,o,opt){const c=el('div','mc'+(opt.tot?' tot':''));const h=el(
   cell('Reno16',nr(o.q16));cell('Reno16F',nr(o.q16f));cell('Stock',nr(o.stock));c.append(g);
   if(opt.day){const d=el('div','day');d.append(document.createTextNode(`วันที่ ${DAY}: `));d.append(el('b','',`${opt.day.a} / ${n1(opt.day.t)}`));d.append(document.createTextNode(` · %Ach `));const p=el('b',opt.day.a>=opt.day.t?'up':'dn',pc(opt.day.t?opt.day.a/opt.day.t:0,0));d.append(p);c.append(d);}
   box.append(c);}
-
-function shortArea(a){return a.replace(/^UPC - /,'').replace(/^(BMA [IV]+) - .*$/,'$1');}
-function mtable(box,rows,tot,showDay,label){const t=el('table','mt');const th=el('thead');const h=el('tr');
-  [label].concat(showDay?['วันนี้','%Ach']:[]).concat(['Sale/TG','RR%','GAP','Stock']).forEach((x,i)=>h.append(el('th',i===0?'l':'',x)));th.append(h);t.append(th);const tb=el('tbody');
-  const line=(o,cls)=>{const tr=el('tr',cls||'');tr.append(el('td','l b',o.name));
-    if(showDay){tr.append(el('td','',`${o.da}/${n1(o.dt)}`));const p=o.dt?o.da/o.dt:0;const c=el('td','b',pc(p,0));if(!cls)c.style.background=heat(p);tr.append(c);}
-    tr.append(el('td','',`${nr(o.sale)}/${nr(o.tg)}`));const r=el('td','b',(o.rrp*100).toFixed(1)+'%');if(!cls)r.style.background=heat(o.rrp);tr.append(r);
-    tr.append(el('td','dn',nr(o.gap)));tr.append(el('td','',nr(o.stock)));tb.append(tr);};
-  rows.forEach(o=>line(o));line(tot,'tot');t.append(tb);box.append(t);}
 function mobileLists(L){const showDay=!filtered();
-  const dayOf=LL=>{const ars=[...new Set(LL.map(s=>s.area))];return{a:ars.reduce((x,y)=>x+(AD[y]?AD[y][DAY-1]:0),0),t:LL.reduce((x,s)=>x+s.tg,0)/MD};};
-  const mk=(name,LL,day)=>{const o=agg(LL);o.name=name;o.da=day.a;o.dt=day.t;return o;};
   const rg=document.getElementById('m-rg');rg.innerHTML='';
-  mtable(rg,RG.filter(r=>L.some(s=>s.rg===r)).map(r=>mk(r,L.filter(s=>s.rg===r),dayOf(L.filter(s=>s.rg===r)))),mk('Total',L,dayOf(L)),showDay,'Region');
+  const dayOf=LL=>{const ars=[...new Set(LL.map(s=>s.area))];return{a:ars.reduce((x,y)=>x+(AD[y]?AD[y][DAY-1]:0),0),t:LL.reduce((x,s)=>x+s.tg,0)/MD};};
+  RG.filter(r=>L.some(s=>s.rg===r)).forEach(r=>{const LL=L.filter(s=>s.rg===r);const o=agg(LL);o.name=r;mcard(rg,o,{day:showDay?dayOf(LL):null});});
+  const T=agg(L);T.name='Total';mcard(rg,T,{tot:true,day:showDay?dayOf(L):null});
   const ar=document.getElementById('m-ar');ar.innerHTML='';
-  const rows=[...new Set(L.map(s=>s.area))].map(a=>{const LL=L.filter(s=>s.area===a);const o=agg(LL);return mk(shortArea(a),LL,{a:AD[a]?AD[a][DAY-1]:0,t:o.tg/MD});}).sort((a,b)=>b.rrp-a.rrp);
-  mtable(ar,rows,mk('Total',L,dayOf(L)),showDay,'Area');}
+  [...new Set(L.map(s=>s.area))].map(a=>{const LL=L.filter(s=>s.area===a);const o=agg(LL);o.name=a;o.rgn=LL[0].rg;o.LL=LL;return o;}).sort((a,b)=>b.rrp-a.rrp)
+    .forEach(o=>mcard(ar,o,{sub:o.rgn,day:showDay?{a:AD[o.name]?AD[o.name][DAY-1]:0,t:o.tg/MD}:null}));
+  const T2=agg(L);T2.name='Total';mcard(ar,T2,{tot:true,day:showDay?dayOf(L):null});}
 function mobileShops(R){const box=document.getElementById('m-sh');box.innerHTML='';
   R.forEach(s=>{const o={name:(s.rank?('#'+s.rank+' '):'')+s.shop.replace(/^True Shop /i,''),sale:s.sale,tg:s.tg,rr:s.rr,rrp:s.rrp||0,gap:s.sale-s.tg,q16:s.q16,q16f:s.q16f,stock:s.stock};
     mcard(box,o,{sub:`${s.area} · ${s.pc} · Demo ${s.demo}`});});}
