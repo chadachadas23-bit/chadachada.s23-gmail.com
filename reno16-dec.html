@@ -70,8 +70,9 @@ table.t tr.tot td.dn{color:#b4232c}
 table.t tr.sub td{background:var(--reg);font-weight:600}
 table.t td.b{font-weight:700}
 table.t td.gs{border-left:1px solid var(--line)}
-table.t.al{table-layout:fixed;min-width:1080px}
+table.t.al{table-layout:fixed;margin:0 auto}
 table.t.al th,table.t.al td{overflow:hidden;text-overflow:ellipsis}
+table.t.al th{white-space:normal;line-height:1.2;padding:6px 5px}
 .mlist{display:none}
 .mc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}
 .mc.tot{background:#d4efdf;border-color:#9fd7b6}
@@ -223,7 +224,7 @@ function kpis(L){const T=agg(L);const box=document.getElementById('kpis');box.in
   card(tone(T.rrp),'📈','RR สิ้นเดือน',nr(T.rr),' เครื่อง','',`RR%Achieve ${pc(T.rrp,2)}`,T.rrp);
   card('t-red','⚠️','GAP (Sale − Target)',nr(T.gap),' เครื่อง',`ต้องขายเฉลี่ย ${n1((T.tg-T.sale)/(MD-DAY))} เครื่อง/วัน`);
   card('t-blue','📦','Stock คงเหลือ',nr(T.stock),' เครื่อง',`Reno16 ${nr(T.s16)} · Reno16F ${nr(T.s16f)}`,`สาขา Stock = 0: ${T.ns}`);}
-function colg(t,showDay){const cg=el('colgroup');const w=[200].concat(showDay?[78,68,70,64]:[]).concat([92,92,104,68,78,98,78,74]);w.forEach(x=>{const c=el('col');c.style.width=x+'px';cg.append(c);});t.append(cg);}
+function colg(t,showDay){const cg=el('colgroup');const w=[180].concat(showDay?[72,60,64,54]:[]).concat([86,94,100,60,70,96,66,64]);w.forEach(x=>{const c=el('col');c.style.width=x+'px';cg.append(c);});t.append(cg);t.style.width=w.reduce((a,b)=>a+b,0)+'px';}
 function regionTable(L){const t=document.getElementById('t-rg');t.innerHTML='';const showDay=!filtered();colg(t,showDay);
   const th=el('thead');const g=el('tr','g');const h=el('tr');
   const gh=(x,n)=>{const c=el('th','',x);c.colSpan=n;g.append(c);};const fh=(x,c)=>h.append(el('th',c||'',x));
